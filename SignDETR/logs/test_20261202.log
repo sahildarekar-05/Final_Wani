@@ -1,0 +1,6 @@
+2026-12-02 23:33:29,056 - test - INFO - [test]🧪 Running inference on test batch (cuda:0)...[/test]
+2026-12-02 23:34:32,933 - test - INFO - [test]🧪 Running inference on test batch (cuda:0)...[/test]
+2026-12-02 23:35:15,936 - test - INFO - [test]🧪 Running inference on test batch (cuda:0)...[/test]
+2026-12-02 23:53:30,339 - test - INFO - [test]🧪 Running inference on test batch...[/test]
+2026-12-02 23:54:57,244 - test - INFO - [test]🧪 Running inference on test batch...[/test]
+2026-12-02 23:56:47,773 - test - INFO - [test]🧪 Running inference on test batch...[/test]

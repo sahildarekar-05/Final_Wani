@@ -1,0 +1,8 @@
+2026-12-02 19:26:49,161 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 19:47:31,373 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 20:24:30,524 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 20:33:14,022 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 23:38:10,548 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 23:39:47,563 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 23:55:40,348 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
+2026-12-02 23:56:47,587 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]

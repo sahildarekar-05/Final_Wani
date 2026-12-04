@@ -1,0 +1,1 @@
+2026-12-03 11:36:33,984 - model - WARNING - [warning]Loaded pretrained/4426_model.pt with skipped mismatched layers ['linear_class.weight', 'linear_class.bias'] (expected when num_classes changes)[/warning]
