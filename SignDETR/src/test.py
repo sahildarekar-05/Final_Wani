@@ -33,7 +33,8 @@ test_dataset = DETRData('data/test', train=False)
 test_dataloader = DataLoader(test_dataset, shuffle=True, batch_size=4, collate_fn=stacker, drop_last=True) 
 model = DETR(num_classes=num_classes)
 model.eval()
-model.load_pretrained('pretrained/6999_model.pt')
+_ckpt = 'checkpoints/best_model.pt' if os.path.isfile('checkpoints/best_model.pt') else 'pretrained/9999_model.pt'
+model.load_pretrained(_ckpt)
 
 X, y = next(iter(test_dataloader))
 
@@ -44,9 +45,11 @@ start_time = time.time()
 result = model(X) 
 inference_time = (time.time() - start_time) * 1000  # Convert to ms
 
-probabilities = result['pred_logits'].softmax(-1)[:,:,:-1] 
+all_probs = result['pred_logits'].softmax(-1)
+no_obj_probs = all_probs[:, :, -1]
+probabilities = all_probs[:, :, :-1]
 max_probs, max_classes = probabilities.max(-1)
-keep_mask = max_probs > 0.50
+keep_mask = (max_probs > 0.80) & (no_obj_probs < 0.20)
 batch_indices, query_indices = torch.where(keep_mask) 
 
 bboxes = rescale_bboxes(result['pred_boxes'][batch_indices, query_indices,:], (224,224))

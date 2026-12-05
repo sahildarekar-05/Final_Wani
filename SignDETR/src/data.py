@@ -135,22 +135,57 @@ class DETRData(Dataset):
         self.data_handler.log_transform_info(transform_list)             
 
     def safe_transform(self, image, bboxes, labels, max_attempts=50):
+        expect_boxes = len(bboxes) > 0
         for _ in range(max_attempts):
             try:
                 transformed = self.transform(image=image, bboxes=bboxes, class_labels=labels)
-                if len(transformed['bboxes']) > 0:
+                if not expect_boxes or len(transformed['bboxes']) > 0:
                     return transformed
             except Exception:
                 continue
 
         return self.base_transform(image=image, bboxes=bboxes, class_labels=labels)
 
+    @staticmethod
+    def _erase_hand_regions(image_np: np.ndarray, bounding_boxes: np.ndarray) -> np.ndarray:
+        """Create a negative (no-hand) sample by masking hand bboxes with surrounding background color."""
+        out = image_np.copy()
+        h, w = out.shape[:2]
+        for cx, cy, bw, bh in bounding_boxes:
+            pad_w, pad_h = bw * 0.08, bh * 0.08
+            x1 = max(0, int((cx - bw / 2.0 - pad_w) * w))
+            y1 = max(0, int((cy - bh / 2.0 - pad_h) * h))
+            x2 = min(w, int((cx + bw / 2.0 + pad_w) * w))
+            y2 = min(h, int((cy + bh / 2.0 + pad_h) * h))
+            if x2 <= x1 or y2 <= y1:
+                continue
+            # Sample border pixels around the hand box to match background lighting/color
+            border_pixels = []
+            if y1 > 0:
+                border_pixels.append(out[max(0, y1 - 8):y1, x1:x2].reshape(-1, 3))
+            if y2 < h:
+                border_pixels.append(out[y2:min(h, y2 + 8), x1:x2].reshape(-1, 3))
+            if x1 > 0:
+                border_pixels.append(out[y1:y2, max(0, x1 - 8):x1].reshape(-1, 3))
+            if x2 < w:
+                border_pixels.append(out[y1:y2, x2:min(w, x2 + 8)].reshape(-1, 3))
+            if border_pixels:
+                fill_color = np.median(np.concatenate(border_pixels, axis=0), axis=0).astype(np.uint8)
+            else:
+                fill_color = np.median(out.reshape(-1, 3), axis=0).astype(np.uint8)
+            out[y1:y2, x1:x2] = fill_color
+        return out
+
     def __len__(self): 
+        if self.train:
+            return len(self.labels) + max(1, int(0.25 * len(self.labels)))
         return len(self.labels) 
 
     def __getitem__(self, idx): 
-        self.label_path = os.path.join(self.labels_path, self.labels[idx]) 
-        self.image_name = self.labels[idx].split('.')[0]
+        is_negative = self.train and idx >= len(self.labels)
+        real_idx = idx % len(self.labels)
+        self.label_path = os.path.join(self.labels_path, self.labels[real_idx]) 
+        self.image_name = self.labels[real_idx].split('.')[0]
         self.image_path = os.path.join(self.images_path, f'{self.image_name}.jpg') 
         
         img = Image.open(self.image_path).convert('RGB')
@@ -165,11 +200,17 @@ class DETRData(Dataset):
                 class_labels.append(cls_id)
                 bounding_boxes.append(box)
         class_labels = np.array(class_labels, dtype=int) 
-        bounding_boxes = np.array(bounding_boxes, dtype=float) 
+        bounding_boxes = np.array(bounding_boxes, dtype=float).reshape(-1, 4)
 
-        augmented = self.safe_transform(image=np.array(img), bboxes=bounding_boxes, labels=class_labels)
+        image_np = np.array(img)
+        if is_negative and len(bounding_boxes) > 0:
+            image_np = self._erase_hand_regions(image_np, bounding_boxes)
+            class_labels = np.empty((0,), dtype=int)
+            bounding_boxes = np.empty((0, 4), dtype=float)
+
+        augmented = self.safe_transform(image=image_np, bboxes=bounding_boxes, labels=class_labels)
         augmented_img_tensor = augmented['image']
-        augmented_bounding_boxes = np.array(augmented['bboxes'])
+        augmented_bounding_boxes = np.array(augmented['bboxes'], dtype=np.float32).reshape(-1, 4)
         augmented_classes = augmented['class_labels']
 
         labels = torch.tensor(augmented_classes, dtype=torch.long)  

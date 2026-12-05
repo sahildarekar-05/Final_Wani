@@ -76,12 +76,12 @@ if __name__ == '__main__':
 
     weights = {'class_weighting': 1, 'bbox_weighting': 5, 'giou_weighting': 2}
     matcher = HungarianMatcher(weights)
-    criterion = DETRLoss(num_classes=num_classes, matcher=matcher, weight_dict=weights, eos_coef=0.1).to(device)
+    criterion = DETRLoss(num_classes=num_classes, matcher=matcher, weight_dict=weights, eos_coef=0.5).to(device)
 
     train_batches = len(train_dataloader)
     test_batches = len(test_dataloader)
-    start_epoch = 3000
-    additional_epochs = 4000
+    start_epoch = 10000
+    additional_epochs = 200
     end_epoch = start_epoch + additional_epochs
     os.makedirs("checkpoints", exist_ok=True)
     

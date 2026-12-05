@@ -1,13 +1,13 @@
 {
   "classes": [
-    "bathroom",
-    "fine",
-    "hello",
-    "help",
-    "lost",
-    "name",
-    "pain",
-    "thankyou"
+    "where is the bathroom",
+    "i'm fine",
+    "hello, how are you",
+    "i need help",
+    "i a'm lost",
+    "my name is Sahil",
+    "i'm in pain",
+    "thankyou so much"
   ],
   "colors": [
     [41, 171, 202],
